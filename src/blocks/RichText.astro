@@ -1,0 +1,25 @@
+---
+/*
+ * RichText block — port of summit-strategy-v2/src/blocks/RichText/render.tsx.
+ * Uses lexicalToHtml to serialise Lexical JSON server-side.
+ */
+
+import { lexicalToHtml } from '@/lib/lexical'
+
+export type RichTextBlockProps = {
+  width?: 'narrow' | 'wide' | null
+  content: unknown
+}
+
+const { width, content } = Astro.props as RichTextBlockProps
+
+const widthClass = width === 'wide' ? 'max-w-5xl' : 'max-w-3xl'
+const html = lexicalToHtml(content)
+---
+
+<section class={`mx-auto ${widthClass} px-6 py-20`}>
+  <div
+    class="text-ink-500 leading-relaxed [&>p]:mb-6 [&>p]:text-base [&>p]:lg:text-lg [&>p]:leading-relaxed [&>h2]:font-display [&>h2]:text-3xl [&>h2]:md:text-4xl [&>h2]:text-navy-900 [&>h2]:mb-4 [&>h2]:mt-10 [&>h3]:font-display [&>h3]:text-2xl [&>h3]:text-navy-900 [&>h3]:mb-3 [&>h3]:mt-8 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-6 [&>ol]:space-y-2 [&>blockquote]:border-l-2 [&>blockquote]:border-gold-500 [&>blockquote]:pl-6 [&>blockquote]:italic [&>blockquote]:text-navy-700"
+    set:html={html}
+  />
+</section>

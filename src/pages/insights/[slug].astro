@@ -1,0 +1,136 @@
+---
+/*
+ * Insight article detail page. Fetches a published insight from Payload
+ * and renders its Lexical body via lexicalToHtml() inside a prose container.
+ */
+import { Image } from 'astro:assets'
+import Site from '@/layouts/Site.astro'
+import { findMany, findBySlug, findGlobal } from '@/lib/payload'
+import { lexicalToHtml } from '@/lib/lexical'
+
+type SiteGlobal = { name?: string; url?: string }
+
+type InsightSeo = {
+  title?: string | null
+  description?: string | null
+}
+
+type InsightDoc = {
+  slug: string
+  title?: string | null
+  publishedAt?: string | null
+  updatedAt?: string | null
+  excerpt?: string | null
+  content?: unknown
+  coverImage?: { url?: string | null; alt?: string | null } | null
+  author?: { name?: string | null } | string | null
+  seo?: InsightSeo | null
+}
+
+export async function getStaticPaths() {
+  const insights = await findMany<InsightDoc>('insights', {
+    'where[_status][equals]': 'published',
+    limit: 500,
+  })
+  return insights.map((i) => ({ params: { slug: i.slug } }))
+}
+
+const { slug } = Astro.params
+const [doc, site] = await Promise.all([
+  findBySlug<InsightDoc>('insights', slug as string),
+  findGlobal<SiteGlobal>('site'),
+])
+if (!doc) return Astro.redirect('/404')
+
+const cover = doc.coverImage ?? null
+const html = doc.content ? lexicalToHtml(doc.content) : ''
+const seoTitle = doc.seo?.title ?? doc.title ?? ''
+const seoDescription = doc.seo?.description ?? doc.excerpt ?? ''
+const publishDate = doc.publishedAt
+  ? new Date(doc.publishedAt).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  : null
+
+const authorName =
+  typeof doc.author === 'object' && doc.author?.name
+    ? doc.author.name
+    : typeof doc.author === 'string'
+      ? doc.author
+      : undefined
+
+const siteName = site?.name ?? 'Site'
+const siteUrl = site?.url ?? Astro.site?.toString() ?? 'http://localhost:4321'
+const canonicalUrl = new URL(`/insights/${doc.slug}`, siteUrl).toString()
+
+// BlogPosting JSON-LD for rich search results + Google News eligibility.
+const blogLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: doc.title ?? '',
+  description: seoDescription,
+  ...(cover?.url ? { image: cover.url } : {}),
+  ...(doc.publishedAt ? { datePublished: doc.publishedAt } : {}),
+  ...(doc.updatedAt ? { dateModified: doc.updatedAt } : {}),
+  ...(authorName ? { author: { '@type': 'Person', name: authorName } } : {}),
+  publisher: {
+    '@type': 'Organization',
+    name: siteName,
+    url: siteUrl,
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl,
+  },
+}
+---
+
+<Site
+  title={seoTitle}
+  description={seoDescription}
+  ogImage={cover?.url ?? null}
+  ogType="article"
+  articleMeta={{
+    publishedAt: doc.publishedAt ?? undefined,
+    updatedAt: doc.updatedAt ?? undefined,
+    author: authorName,
+    section: 'Insights',
+  }}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Insights', href: '/insights' },
+    { label: doc.title ?? 'Article', href: `/insights/${doc.slug}` },
+  ]}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(blogLd)} />
+  <article class="mx-auto max-w-3xl px-6 py-16">
+    <header class="mb-10">
+      <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{doc.title}</h1>
+      {publishDate && (
+        <p class="mt-3 text-sm opacity-60">
+          <time datetime={doc.publishedAt ?? undefined}>{publishDate}</time>
+          {authorName && <span> &middot; {authorName}</span>}
+        </p>
+      )}
+    </header>
+    {cover?.url && (
+      <div class="relative mb-10 aspect-[16/9] overflow-hidden rounded-2xl bg-gray-100">
+        <Image
+          src={cover.url!}
+          alt={cover.alt ?? doc.title ?? ''}
+          width={768}
+          height={432}
+          class="object-cover w-full h-full"
+          loading="eager"
+        />
+      </div>
+    )}
+    {html && (
+      <div class="prose prose-lg max-w-none">
+        <Fragment set:html={html} />
+      </div>
+    )}
+  </article>
+</Site>

@@ -1,0 +1,56 @@
+---
+/*
+ * Intro block — port of summit-strategy-v2/src/blocks/Intro/render.tsx.
+ */
+
+export type IntroProps = {
+  eyebrow?: string | null
+  heading?: string | null
+  body?: string | null
+  pills?: Array<{ text: string }> | null
+  background?: 'cream' | 'navy' | null
+  align?: 'center' | 'left' | null
+}
+
+const { eyebrow, heading, body, pills, background, align } = Astro.props as IntroProps
+
+const isNavy = background === 'navy'
+const bg = isNavy ? 'bg-navy-950 text-white' : 'bg-cream-50 text-navy-900'
+const bodyColor = isNavy ? 'text-white/75' : 'text-ink-500'
+const headingColor = isNavy ? 'text-white' : 'text-navy-900'
+const pillColor = isNavy
+  ? 'border-white/15 text-white/80'
+  : 'border-navy-900/10 bg-white text-ink-700'
+const centered = align !== 'left'
+const alignClass = centered ? 'text-center' : 'text-left'
+const paragraphs = (body ?? '').split(/\n\n+/).filter(Boolean)
+---
+
+<section class={bg}>
+  <div class={`mx-auto ${pills && pills.length > 0 ? 'max-w-5xl' : 'max-w-3xl'} px-6 py-20`}>
+    <div class={alignClass}>
+      {eyebrow && <p class="eyebrow mb-5">{eyebrow}</p>}
+      {heading && (
+        <h2 class={`font-display mb-6 text-3xl tracking-tight md:text-4xl ${headingColor}`}>
+          {heading}
+        </h2>
+      )}
+      {paragraphs.length > 0 && (
+        <div class={`space-y-5 text-lg leading-relaxed ${bodyColor}`}>
+          {paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+      )}
+      {pills && pills.length > 0 && (
+        <ul class={`mt-8 flex flex-wrap gap-3 ${centered ? 'justify-center' : ''}`}>
+          {pills.map((p) => (
+            <li class={`rounded-full border px-4 py-2 text-sm ${pillColor}`}>
+              {p.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>

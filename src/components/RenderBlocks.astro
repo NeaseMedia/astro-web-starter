@@ -1,0 +1,67 @@
+---
+/*
+ * RenderBlocks — dispatcher that maps Payload blockType slugs to Astro block components.
+ * Port of summit-strategy-v2/src/blocks/RenderBlocks.tsx.
+ *
+ * Slug → component mapping (verbatim from Next source):
+ *   hero              → Hero.astro          (pre-existing)
+ *   cta               → CTA.astro
+ *   contact           → Contact.astro       (ContactForm placeholder inside; see TODO in Contact.astro)
+ *   iconFeatureGrid   → IconFeatureGrid.astro
+ *   insightsGrid      → InsightsGrid.astro
+ *   intro             → Intro.astro
+ *   richText          → RichText.astro
+ *   servicePillars    → ServicePillars.astro
+ *   servicesGrid      → ServicesGrid.astro
+ *   teamGrid          → TeamGrid.astro
+ *   twoColumnFeature  → TwoColumnFeature.astro
+ */
+
+import Hero from '@/blocks/Hero.astro'
+import CTA from '@/blocks/CTA.astro'
+import Contact from '@/blocks/Contact.astro'
+import IconFeatureGrid from '@/blocks/IconFeatureGrid.astro'
+import InsightsGrid from '@/blocks/InsightsGrid.astro'
+import Intro from '@/blocks/Intro.astro'
+import RichText from '@/blocks/RichText.astro'
+import ServicePillars from '@/blocks/ServicePillars.astro'
+import ServicesGrid from '@/blocks/ServicesGrid.astro'
+import TeamGrid from '@/blocks/TeamGrid.astro'
+import TwoColumnFeature from '@/blocks/TwoColumnFeature.astro'
+
+export type RenderBlocksProps = {
+  blocks?: Array<{ blockType: string; [key: string]: unknown }> | null
+}
+
+const { blocks } = Astro.props as RenderBlocksProps
+---
+
+{(blocks ?? []).map((block) => {
+  const { blockType, ...rest } = block
+  switch (blockType) {
+    case 'hero':
+      return <Hero {...(rest as any)} />
+    case 'cta':
+      return <CTA {...(rest as any)} />
+    case 'contact':
+      return <Contact {...(rest as any)} />
+    case 'iconFeatureGrid':
+      return <IconFeatureGrid {...(rest as any)} />
+    case 'insightsGrid':
+      return <InsightsGrid {...(rest as any)} />
+    case 'intro':
+      return <Intro {...(rest as any)} />
+    case 'richText':
+      return <RichText {...(rest as any)} />
+    case 'servicePillars':
+      return <ServicePillars {...(rest as any)} />
+    case 'servicesGrid':
+      return <ServicesGrid {...(rest as any)} />
+    case 'teamGrid':
+      return <TeamGrid {...(rest as any)} />
+    case 'twoColumnFeature':
+      return <TwoColumnFeature {...(rest as any)} />
+    default:
+      return null
+  }
+})}

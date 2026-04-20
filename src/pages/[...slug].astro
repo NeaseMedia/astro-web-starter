@@ -1,0 +1,54 @@
+---
+/*
+ * CMS Pages catch-all route.
+ * Port of summit-strategy-v2/src/app/(frontend)/[...slug]/page.tsx
+ *
+ * Fetches all Pages from Payload and renders each via RenderBlocks.
+ * Astro static routing: concrete .astro files always win over this catch-all,
+ * so no slug exclusion list is needed — Astro 5 handles the priority itself.
+ *
+ * Note: page.slug may contain '/' (e.g. 'services/business-development').
+ * Astro's [...slug] catch-all passes a string[] via Astro.params.slug; we
+ * join it back to match against the Payload slug field.
+ */
+import Site from '@/layouts/Site.astro'
+import RenderBlocks from '@/components/RenderBlocks.astro'
+import { findMany, findBySlug } from '@/lib/payload'
+
+type PageSeo = {
+  title?: string | null
+  description?: string | null
+  image?: { url?: string | null } | null
+}
+
+type PageDoc = {
+  slug: string
+  title?: string | null
+  seo?: PageSeo | null
+  layout?: Array<{ blockType: string; [key: string]: unknown }> | null
+}
+
+export async function getStaticPaths() {
+  const pages = await findMany<PageDoc>('pages', { limit: 200 })
+  return pages
+    .filter((p) => p.slug && p.slug !== 'home')
+    .map((p) => ({
+      params: { slug: p.slug },
+    }))
+}
+
+// Astro.params.slug is the raw string from [...slug] — already joined
+const slugParam = Astro.params.slug as string | undefined
+if (!slugParam) return Astro.redirect('/404')
+
+const page = await findBySlug<PageDoc>('pages', slugParam)
+if (!page) return Astro.redirect('/404')
+
+const seoTitle = page.seo?.title ?? page.title ?? ''
+const seoDescription = page.seo?.description ?? ''
+const ogImage = page.seo?.image?.url ?? null
+---
+
+<Site title={seoTitle} description={seoDescription} ogImage={ogImage}>
+  <RenderBlocks blocks={page.layout} />
+</Site>

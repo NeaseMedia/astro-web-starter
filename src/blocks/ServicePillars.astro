@@ -1,0 +1,92 @@
+---
+/*
+ * ServicePillars block — port of summit-strategy-v2/src/blocks/ServicePillars/render.tsx.
+ */
+
+import { Image } from 'astro:assets'
+
+type Pillar = {
+  eyebrow?: string | null
+  title: string
+  summary?: string | null
+  image?: { url?: string | null; alt?: string | null } | number | null
+  tags?: Array<{ text: string }> | null
+  ctaLabel?: string | null
+  ctaUrl: string
+}
+
+export type ServicePillarsProps = {
+  eyebrow?: string | null
+  heading: string
+  subheading?: string | null
+  pillars?: Pillar[] | null
+  background?: 'cream' | 'navy' | null
+}
+
+const { eyebrow, heading, subheading, pillars, background } = Astro.props as ServicePillarsProps
+
+const isNavy = background === 'navy'
+const bg = isNavy ? 'bg-navy-950 text-white' : 'bg-cream-50 text-navy-900'
+const subColor = isNavy ? 'text-white/70' : 'text-ink-500'
+const cardSummaryColor = isNavy ? 'text-white/70' : 'text-ink-500'
+const headingColor = isNavy ? 'text-white' : 'text-navy-900'
+---
+
+<section class={bg}>
+  <div class="mx-auto max-w-[1280px] px-6 py-24 md:py-28 lg:px-10">
+    <div class="mb-14 text-center">
+      {eyebrow && <p class={`eyebrow mb-4 ${isNavy ? 'text-gold-500' : 'text-gold-700'}`}>{eyebrow}</p>}
+      <h2 class={`font-display text-4xl tracking-tight md:text-5xl ${headingColor}`}>{heading}</h2>
+      {subheading && (
+        <p class={`mx-auto mt-5 max-w-2xl text-lg leading-relaxed ${subColor}`}>{subheading}</p>
+      )}
+    </div>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {(pillars ?? []).map((p) => {
+        const imgUrl = typeof p.image === 'object' && p.image?.url ? p.image.url : null
+        const imgAlt = typeof p.image === 'object' ? p.image?.alt ?? p.title : p.title
+        return (
+          <article class={`group flex flex-col overflow-hidden rounded-sm ${isNavy ? 'bg-navy-900' : 'bg-white shadow-sm'}`}>
+            {imgUrl && (
+              <div class="relative aspect-[4/3] overflow-hidden">
+                <Image
+                  src={imgUrl}
+                  alt={imgAlt}
+                  width={800}
+                  height={600}
+                  class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+              </div>
+            )}
+            <div class={`flex flex-1 flex-col p-8 ${isNavy ? 'text-white' : 'text-navy-900'}`}>
+              {p.eyebrow && <p class={`eyebrow mb-2 ${isNavy ? 'text-gold-500' : 'text-gold-700'}`}>{p.eyebrow}</p>}
+              <h3 class="font-display text-2xl md:text-3xl">{p.title}</h3>
+              {p.summary && (
+                <p class={`mt-3 text-sm leading-relaxed ${cardSummaryColor}`}>{p.summary}</p>
+              )}
+              {p.tags && p.tags.length > 0 && (
+                <ul class="mt-4 flex flex-wrap gap-2">
+                  {p.tags.map((t) => (
+                    <li
+                      class={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] ${isNavy ? 'border-white/15 text-white/70' : 'border-navy-900/10 text-ink-700'}`}
+                    >
+                      {t.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <a
+                href={p.ctaUrl}
+                aria-label={`${p.ctaLabel ?? 'Explore'} ${p.title}`}
+                class="mt-auto pt-6 text-xs font-medium uppercase tracking-[0.18em] text-gold-500 group-hover:text-gold-400"
+              >
+                {p.ctaLabel ?? 'Explore'}
+                <span aria-hidden="true" class="ml-2 inline-block transition group-hover:translate-x-1">→</span>
+              </a>
+            </div>
+          </article>
+        )
+      })}
+    </div>
+  </div>
+</section>

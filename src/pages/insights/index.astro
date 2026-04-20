@@ -1,0 +1,164 @@
+---
+/*
+ * Insights listing page. Fully CMS-driven: pulls all published insights
+ * from Payload and renders a featured card + grid. Shows an empty state
+ * when no insights exist yet.
+ */
+import { Image } from 'astro:assets'
+import Site from '@/layouts/Site.astro'
+import { findBySlug, findMany, mediaUrl } from '@/lib/payload'
+
+type PageSeo = { title?: string | null; description?: string | null }
+type Page = { title?: string | null; seo?: PageSeo | null }
+
+type InsightDoc = {
+  slug: string
+  title?: string | null
+  excerpt?: string | null
+  category?: string | null
+  publishedAt?: string | null
+  readTime?: string | null
+  coverImage?: { url?: string | null; alt?: string | null } | null
+}
+
+const [page, insights] = await Promise.all([
+  findBySlug<Page>('pages', 'insights'),
+  findMany<InsightDoc>('insights', {
+    'where[_status][equals]': 'published',
+    sort: '-publishedAt',
+    limit: 50,
+  }),
+])
+
+const seoTitle = page?.seo?.title ?? page?.title ?? 'Insights'
+const seoDescription = page?.seo?.description ?? 'Latest articles and perspectives.'
+
+const formatDate = (iso?: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    : null
+
+const featured = insights[0] ?? null
+const recent = insights.slice(1)
+---
+
+<Site title={seoTitle} description={seoDescription}>
+  <section class="bg-offwhite pt-32 pb-20 lg:pt-40 lg:pb-28">
+    <div class="mx-auto max-w-[1280px] px-5 lg:px-10">
+      <div class="mb-10">
+        <div class="mb-5 flex items-center gap-3">
+          <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
+          <span class="label-text text-[oklch(0.52_0.12_75)]">Insights</span>
+        </div>
+        <h1 class="font-display text-4xl font-[600] leading-tight text-[oklch(0.18_0.06_255)] lg:text-5xl">
+          Latest articles.
+        </h1>
+      </div>
+
+      {!featured ? (
+        <p class="font-body text-base text-[oklch(0.45_0.02_255)]">
+          No insights published yet. Create an <code>insights</code> doc in your Payload CMS to populate this page.
+        </p>
+      ) : (
+        <>
+          <a
+            href={`/insights/${featured.slug}`}
+            class="group grid grid-cols-1 gap-0 overflow-hidden rounded-xl bg-white shadow-xl transition-shadow duration-300 hover:shadow-2xl lg:grid-cols-2"
+          >
+            <div class="relative aspect-[4/3] overflow-hidden lg:aspect-auto">
+              {mediaUrl(featured.coverImage ?? null) && (
+                <Image
+                  src={mediaUrl(featured.coverImage ?? null)!}
+                  alt={featured.coverImage?.alt ?? featured.title ?? ''}
+                  width={800}
+                  height={600}
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="eager"
+                />
+              )}
+              <div class="absolute inset-0 bg-gradient-to-t from-[oklch(0.10_0.05_255/0.4)] to-transparent"></div>
+              {featured.category && (
+                <div class="absolute top-5 left-5">
+                  <span class="label-text rounded bg-[oklch(0.10_0.05_255/0.75)] px-3 py-1 text-[oklch(0.72_0.12_75)] backdrop-blur-sm">
+                    {featured.category}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div class="flex flex-col justify-center p-10 lg:p-14">
+              {(formatDate(featured.publishedAt) || featured.readTime) && (
+                <div class="mb-5 flex items-center gap-4 text-[oklch(0.45_0.02_255)]">
+                  {formatDate(featured.publishedAt) && <span class="label-text text-xs">{formatDate(featured.publishedAt)}</span>}
+                  {featured.readTime && <><span class="h-3 w-px bg-[oklch(0.72_0.12_75/0.4)]"></span><span class="label-text text-xs">{featured.readTime}</span></>}
+                </div>
+              )}
+              <h2 class="font-display mb-5 text-3xl font-[600] leading-tight text-[oklch(0.18_0.06_255)] lg:text-4xl">
+                {featured.title}
+              </h2>
+              {featured.excerpt && (
+                <p class="font-body mb-8 text-base leading-relaxed text-[oklch(0.45_0.02_255)]">{featured.excerpt}</p>
+              )}
+              <span class="btn-primary self-start">
+                Read Article
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          {recent.length > 0 && (
+            <div class="mt-16">
+              <div class="mb-10 flex items-center gap-3">
+                <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
+                <span class="label-text text-[oklch(0.72_0.12_75)]">Recent Articles</span>
+              </div>
+              <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {recent.map((article) => {
+                  const img = mediaUrl(article.coverImage ?? null)
+                  return (
+                    <a href={`/insights/${article.slug}`} class="group premium-card flex flex-col overflow-hidden">
+                      <div class="relative aspect-[16/9] overflow-hidden">
+                        {img && (
+                          <Image src={img} alt={article.coverImage?.alt ?? article.title ?? ''} width={800} height={450} class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                        )}
+                        <div class="absolute inset-0 bg-gradient-to-t from-[oklch(0.10_0.05_255/0.5)] to-transparent"></div>
+                        {article.category && (
+                          <div class="absolute top-4 left-4">
+                            <span class="label-text rounded bg-[oklch(0.10_0.05_255/0.75)] px-2.5 py-1 text-xs text-[oklch(0.72_0.12_75)] backdrop-blur-sm">
+                              {article.category}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div class="flex flex-1 flex-col p-7">
+                        {(formatDate(article.publishedAt) || article.readTime) && (
+                          <div class="mb-4 flex items-center gap-3 text-[oklch(0.45_0.02_255)]">
+                            {formatDate(article.publishedAt) && <span class="label-text text-xs">{formatDate(article.publishedAt)}</span>}
+                            {article.readTime && <><span class="h-3 w-px bg-[oklch(0.72_0.12_75/0.4)]"></span><span class="label-text text-xs">{article.readTime}</span></>}
+                          </div>
+                        )}
+                        <h3 class="font-display mb-3 text-2xl font-[600] leading-tight text-[oklch(0.18_0.06_255)]">{article.title}</h3>
+                        {article.excerpt && (
+                          <p class="font-body mb-6 flex-1 text-sm leading-relaxed text-[oklch(0.45_0.02_255)]">{article.excerpt}</p>
+                        )}
+                        <span class="label-text flex items-center gap-2 text-xs text-[oklch(0.72_0.12_75)] transition-all group-hover:gap-3">
+                          Read
+                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </span>
+                      </div>
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  </section>
+</Site>

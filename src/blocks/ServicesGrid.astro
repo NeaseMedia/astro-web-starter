@@ -1,0 +1,64 @@
+---
+/*
+ * ServicesGrid block — port of summit-strategy-v2/src/blocks/ServicesGrid/render.tsx.
+ * Fetches services from Payload REST if the services prop contains IDs
+ * rather than hydrated objects.
+ */
+
+import { findMany } from '@/lib/payload'
+
+type ServiceItem = {
+  id: number | string
+  title: string
+  slug: string
+  summary?: string | null
+}
+
+export type ServicesGridProps = {
+  heading?: string | null
+  subheading?: string | null
+  services?: Array<number | ServiceItem> | null
+  columns?: '2' | '3' | '4' | null
+}
+
+const { heading, subheading, services, columns } = Astro.props as ServicesGridProps
+
+let items: ServiceItem[]
+if (services && services.length > 0 && typeof services[0] === 'object') {
+  items = services as ServiceItem[]
+} else {
+  items = await findMany<ServiceItem>('services', { sort: 'order', limit: 12 })
+}
+
+const cols = columns === '2' ? 'md:grid-cols-2' : columns === '4' ? 'md:grid-cols-4' : 'md:grid-cols-3'
+---
+
+<section class="mx-auto max-w-[1280px] px-6 py-24 lg:px-10">
+  {heading && (
+    <h2 class="font-display mb-3 text-4xl tracking-tight md:text-5xl text-navy-900">
+      {heading}
+    </h2>
+  )}
+  {subheading && <p class="mb-14 max-w-2xl text-lg text-ink-500">{subheading}</p>}
+  <div class={`grid grid-cols-1 gap-8 ${cols}`}>
+    {items.map((s, i) => (
+      <a
+        href={`/services/${s.slug}`}
+        aria-label={`Explore ${s.title}`}
+        class="group flex flex-col border-t border-navy-900/10 pt-8 transition hover:border-gold-500"
+      >
+        <span class="eyebrow text-gold-700">{String(i + 1).padStart(2, '0')} — Practice</span>
+        <h3 class="font-display mt-4 text-2xl text-navy-900 md:text-3xl group-hover:text-navy-700">
+          {s.title}
+        </h3>
+        {s.summary && (
+          <p class="mt-4 text-base leading-relaxed text-ink-500">{s.summary}</p>
+        )}
+        <span class="mt-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-navy-900 group-hover:text-gold-500" aria-hidden="true">
+          Learn more
+          <span class="transition group-hover:translate-x-1">→</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
