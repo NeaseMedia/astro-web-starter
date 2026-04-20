@@ -1,9 +1,7 @@
 /*
- * Read-only Payload REST client.
- *
- * Pairs with a headless Payload CMS (moonco-site-starter or similar). This
- * Astro site fetches collection + global content over REST at build time and
- * renders static HTML — no Payload runtime in the Astro process.
+ * Read-only Payload REST client. Fetches collection + global content from
+ * a headless Payload CMS at build time and renders static HTML. No Payload
+ * runtime in the Astro process.
  */
 
 const PAYLOAD_URL =

@@ -52,7 +52,7 @@ type SiteGlobal = {
 }
 
 const site = (await findGlobal<SiteGlobal>('site')) ?? null
-const siteName = site?.name ?? 'Moon Co Starter'
+const siteName = site?.name ?? 'Site'
 const siteDescription = site?.description ?? ''
 const siteUrl = site?.url ?? Astro.site?.toString() ?? 'http://localhost:4321'
 
@@ -118,11 +118,7 @@ const crumbsLd = breadcrumbs?.length
     ) : (
       <meta name="robots" content="index, follow, max-image-preview:large" />
     )}
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 

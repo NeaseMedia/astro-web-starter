@@ -1,9 +1,8 @@
 {
-  "name": "Moon Co Starter",
-  "short_name": "Starter",
+  "name": "Site",
+  "short_name": "Site",
   "icons": [
-    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "theme_color": "#000d24",
   "background_color": "#000d24",

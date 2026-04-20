@@ -1,15 +1,7 @@
 ---
 /*
- * CMS Pages catch-all route.
- * Port of summit-strategy-v2/src/app/(frontend)/[...slug]/page.tsx
- *
- * Fetches all Pages from Payload and renders each via RenderBlocks.
- * Astro static routing: concrete .astro files always win over this catch-all,
- * so no slug exclusion list is needed — Astro 5 handles the priority itself.
- *
- * Note: page.slug may contain '/' (e.g. 'services/business-development').
- * Astro's [...slug] catch-all passes a string[] via Astro.params.slug; we
- * join it back to match against the Payload slug field.
+ * CMS Pages catch-all. Renders any Payload `pages` doc by slug via
+ * RenderBlocks. Concrete .astro files always win over this catch-all.
  */
 import Site from '@/layouts/Site.astro'
 import RenderBlocks from '@/components/RenderBlocks.astro'
