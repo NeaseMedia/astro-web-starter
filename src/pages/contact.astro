@@ -18,24 +18,14 @@ const seoImage = page?.seo?.image?.url ?? null
 ---
 
 <Site title={seoTitle} description={seoDescription} ogImage={seoImage}>
-  <section class="bg-offwhite pt-32 pb-20 lg:pt-40 lg:pb-28">
-    <div class="mx-auto max-w-[880px] px-5 lg:px-10">
-      <div class="mb-10">
-        <div class="mb-5 flex items-center gap-3">
-          <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
-          <span class="label-text text-[oklch(0.52_0.12_75)]">Get in Touch</span>
-        </div>
-        <h1 class="font-display text-4xl font-[600] leading-tight text-[oklch(0.18_0.06_255)] lg:text-5xl">
-          Start the conversation.
-        </h1>
-        <p class="font-body mt-4 max-w-xl text-base leading-relaxed text-[oklch(0.45_0.02_255)]">
-          Tell us about your project. We'll be in touch within one business day.
-        </p>
-      </div>
-      <ContactForm
-        formId="contact"
-        successMessage="Thanks for reaching out. We'll be in touch soon."
-      />
-    </div>
+  <section class="mx-auto max-w-2xl px-6 py-16">
+    <h1 class="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">Contact</h1>
+    <p class="mb-10 text-base text-[var(--muted)]">
+      Tell us about your project. We'll be in touch soon.
+    </p>
+    <ContactForm
+      formId="contact"
+      successMessage="Thanks for reaching out. We'll be in touch soon."
+    />
   </section>
 </Site>

@@ -2,7 +2,7 @@
   "name": "moonco-starter-web",
   "type": "module",
   "version": "0.1.0",
-  "description": "Moon Co Astro + Payload boilerplate. Static site that consumes a headless Payload CMS (moonco-site-starter).",
+  "description": "Vanilla Astro + Payload boilerplate. Static site that consumes a headless Payload CMS.",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -15,12 +15,8 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
     "@astrojs/vercel": "^10.0.4",
-    "@fontsource-variable/cormorant-garamond": "^5.2.6",
-    "@fontsource-variable/dm-sans": "^5.2.8",
     "@payloadcms/richtext-lexical": "^3.83.0",
     "@tailwindcss/vite": "^4.2.2",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
     "astro": "^6.1.8",
     "tailwindcss": "^4.2.2"
   },

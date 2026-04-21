@@ -1,13 +1,5 @@
 ---
-/*
- * Contact block.
- *
- * TODO: The <ContactForm> component is owned by Mason B (another parallel agent).
- * Once `src/components/ContactForm.astro` is delivered, uncomment the import below
- * and replace the placeholder div with <ContactForm formId={formId} successMessage={successMessage} />.
- *
- * import ContactForm from '@/components/ContactForm.astro'
- */
+import ContactForm from '@/components/ContactForm.astro'
 
 export type ContactProps = {
   eyebrow?: string | null
@@ -15,80 +7,19 @@ export type ContactProps = {
   subheading?: string | null
   formId: string
   successMessage?: string | null
-  sidebar?: {
-    email?: string | null
-    hoursLabel?: string | null
-    hoursLines?: Array<{ text: string }> | null
-    expectLabel?: string | null
-    expectItems?: Array<{ text: string }> | null
-    privacyNote?: string | null
-  } | null
 }
 
-const { eyebrow, heading, subheading, formId, successMessage, sidebar } =
-  Astro.props as ContactProps
+const { eyebrow, heading, subheading, formId, successMessage } = Astro.props as ContactProps
 ---
 
-<section class="bg-cream-50">
-  <div class="mx-auto max-w-[1280px] px-6 py-24 md:py-28 lg:px-10">
-    <div class="mb-12">
-      {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
-      {heading && (
-        <h2 class="font-display text-4xl tracking-tight text-navy-900 md:text-5xl">{heading}</h2>
-      )}
-      {subheading && (
-        <p class="mt-5 max-w-3xl text-lg leading-relaxed text-ink-500">{subheading}</p>
-      )}
-    </div>
-    <div class="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
-      <div>
-        {/* TODO: Replace this placeholder with <ContactForm formId={formId} successMessage={successMessage ?? 'Thanks, we will be in touch.'} /> once @/components/ContactForm.astro is delivered by Mason B */}
-        <div data-contact-form-placeholder data-form-id={formId} data-success-message={successMessage ?? 'Thanks, we will be in touch.'} class="rounded-sm border border-navy-900/10 p-8 text-center text-ink-500">
-          Contact form loading…
-        </div>
-        {sidebar?.privacyNote && (
-          <p class="mt-6 text-xs text-ink-300">{sidebar.privacyNote}</p>
-        )}
-      </div>
-      <aside class="space-y-8">
-        {sidebar?.email && (
-          <div>
-            <p class="eyebrow mb-2 text-gold-500">Email</p>
-            <a
-              href={`mailto:${sidebar.email}`}
-              class="font-display text-xl text-navy-900 hover:text-gold-500"
-            >
-              {sidebar.email}
-            </a>
-          </div>
-        )}
-        {sidebar?.hoursLines && sidebar.hoursLines.length > 0 && (
-          <div>
-            <p class="eyebrow mb-2 text-gold-500">{sidebar.hoursLabel ?? 'Business Hours'}</p>
-            <ul class="space-y-1 text-sm text-ink-500">
-              {sidebar.hoursLines.map((h) => (
-                <li>{h.text}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {sidebar?.expectItems && sidebar.expectItems.length > 0 && (
-          <div>
-            <p class="eyebrow mb-3 text-gold-500">{sidebar.expectLabel ?? 'What to Expect'}</p>
-            <ul class="space-y-2 text-sm text-ink-500">
-              {sidebar.expectItems.map((item) => (
-                <li class="flex items-start gap-3">
-                  <span
-                    class="mt-2 block h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500"
-                    aria-hidden
-                  />
-                  <span>{item.text}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </aside>
-    </div>
+<section class="mx-auto max-w-2xl px-6 py-20">
+  <div class="mb-8">
+    {eyebrow && <p class="mb-2 text-sm font-medium text-[var(--muted)]">{eyebrow}</p>}
+    {heading && <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">{heading}</h2>}
+    {subheading && <p class="mt-4 text-base text-[var(--muted)]">{subheading}</p>}
   </div>
+  <ContactForm
+    formId={formId}
+    successMessage={successMessage ?? "Thanks, we'll be in touch."}
+  />
 </section>

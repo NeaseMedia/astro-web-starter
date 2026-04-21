@@ -1,21 +1,11 @@
 ---
-/*
- * CMS-driven site header.
- * Populate the Payload `header` global with a logo, nav links, and optional
- * CTA. If none is present, the header renders with just the site name from
- * the Payload `site` global.
- */
-
-import { Image } from 'astro:assets'
-import { findGlobal, mediaUrl } from '@/lib/payload'
+import { findGlobal } from '@/lib/payload'
 
 type HeaderGlobal = {
-  logo?: { url?: string | null; alt?: string | null } | null
   links?: Array<{ label: string; url: string }>
   cta?: { label?: string; url?: string }
 }
-
-type SiteGlobal = { name?: string; tagline?: string }
+type SiteGlobal = { name?: string }
 
 const [header, site] = await Promise.all([
   findGlobal<HeaderGlobal>('header'),
@@ -23,171 +13,43 @@ const [header, site] = await Promise.all([
 ])
 const links = header?.links ?? []
 const cta = header?.cta ?? {}
-const logo = header?.logo
-const logoUrl = mediaUrl(logo ?? null)
 const siteName = site?.name ?? 'Site'
-const tagline = site?.tagline
 
 const path = Astro.url.pathname
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
 ---
 
-<nav
-  id="site-nav"
-  aria-label="Main"
-  data-scrolled="false"
-  class="fixed top-0 left-0 right-0 z-50 bg-transparent transition-all duration-300"
->
-  <div class="mx-auto max-w-[1280px] px-5 lg:px-10">
-    <div class="flex h-20 items-center justify-between">
-      <a href="/" class="group flex items-center gap-3">
-        {logoUrl && (
-          <span class="relative block h-12 w-12 shrink-0">
-            <Image
-              src={logoUrl}
-              alt={logo?.alt ?? siteName}
-              width={48}
-              height={48}
-              class="h-full w-full object-contain"
-            />
-          </span>
-        )}
-        <span class="hidden sm:block">
-          <span class="font-display block text-base font-bold leading-tight tracking-wide text-white uppercase">
-            {siteName}
-          </span>
-          {tagline && (
-            <span class="block text-xs font-light uppercase tracking-[0.18em] text-[oklch(0.72_0.12_75)]">
-              {tagline}
-            </span>
-          )}
-        </span>
-      </a>
-      <div class="hidden items-center gap-8 lg:flex">
-        {links.map((l) => {
-          const active = isActive(l.url)
-          const base = 'label-text relative transition-colors duration-200 py-1.5'
-          const colour = active
-            ? 'text-[oklch(0.72_0.12_75)]'
-            : 'text-white/80 hover:text-white'
-          return (
-            <a href={l.url} class={`${base} ${colour}`}>
+<header class="border-b border-[var(--border)]">
+  <div class="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-4">
+    <a href="/" class="text-base font-semibold tracking-tight">{siteName}</a>
+    <nav aria-label="Main">
+      <ul class="flex items-center gap-6 text-sm">
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.url}
+              class={
+                isActive(l.url)
+                  ? 'text-[var(--foreground)]'
+                  : 'text-[var(--muted)] hover:text-[var(--foreground)]'
+              }
+            >
               {l.label}
-              {active && (
-                <span class="absolute -bottom-1 left-0 right-0 h-px bg-[oklch(0.72_0.12_75)]"></span>
-              )}
             </a>
-          )
-        })}
+          </li>
+        ))}
         {cta.label && cta.url && (
-          <a href={cta.url} class="btn-gold ml-2 px-5 py-2.5 text-xs">
-            {cta.label}
-          </a>
+          <li>
+            <a
+              href={cta.url}
+              class="rounded-md bg-[var(--foreground)] px-3 py-1.5 text-sm font-medium text-[var(--background)] hover:opacity-90"
+            >
+              {cta.label}
+            </a>
+          </li>
         )}
-      </div>
-      <button
-        id="nav-toggle"
-        type="button"
-        class="p-2 text-white lg:hidden"
-        aria-label="Toggle menu"
-        aria-controls="mobile-menu"
-        aria-expanded="false"
-      >
-        <svg data-icon="open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" x2="20" y1="12" y2="12" />
-          <line x1="4" x2="20" y1="6" y2="6" />
-          <line x1="4" x2="20" y1="18" y2="18" />
-        </svg>
-        <svg data-icon="close" class="hidden" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <div
-    id="mobile-menu"
-    class="hidden border-t border-white/10 bg-[oklch(0.12_0.05_255/0.98)] backdrop-blur-md lg:hidden"
-  >
-    <div class="mx-auto max-w-[1280px] px-5 py-4">
-      <ul class="flex flex-col gap-1">
-        {links.map((l) => {
-          const active = isActive(l.url)
-          return (
-            <li>
-              <a
-                href={l.url}
-                class={`label-text block rounded-sm px-3 py-3 transition-colors duration-200 ${
-                  active
-                    ? 'bg-[oklch(0.72_0.12_75/0.1)] text-[oklch(0.72_0.12_75)]'
-                    : 'text-white/80 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                {l.label}
-              </a>
-            </li>
-          )
-        })}
       </ul>
-      {cta.label && cta.url && (
-        <a
-          href={cta.url}
-          class="btn-gold mt-4 w-full justify-center px-5 py-3 text-xs"
-        >
-          {cta.label}
-        </a>
-      )}
-    </div>
+    </nav>
   </div>
-</nav>
-
-<script is:inline>
-  (() => {
-    const nav = document.getElementById('site-nav')
-    if (!nav) return
-    const solid = 'bg-[oklch(0.12_0.05_255/0.96)] backdrop-blur-md shadow-[0_1px_0_oklch(0.72_0.12_75/0.15)]'.split(' ')
-    const transparent = ['bg-transparent']
-    const applyScroll = () => {
-      const scrolled = window.scrollY > 80 || nav.dataset.menuOpen === 'true'
-      nav.dataset.scrolled = scrolled ? 'true' : 'false'
-      if (scrolled) {
-        transparent.forEach((c) => nav.classList.remove(c))
-        solid.forEach((c) => nav.classList.add(c))
-      } else {
-        solid.forEach((c) => nav.classList.remove(c))
-        transparent.forEach((c) => nav.classList.add(c))
-      }
-    }
-    applyScroll()
-    window.addEventListener('scroll', applyScroll, { passive: true })
-
-    const toggle = document.getElementById('nav-toggle')
-    const menu = document.getElementById('mobile-menu')
-    if (!toggle || !menu) return
-    const openIcon = toggle.querySelector('[data-icon="open"]')
-    const closeIcon = toggle.querySelector('[data-icon="close"]')
-    const setOpen = (open) => {
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
-      menu.classList.toggle('hidden', !open)
-      openIcon?.classList.toggle('hidden', open)
-      closeIcon?.classList.toggle('hidden', !open)
-      nav.dataset.menuOpen = open ? 'true' : 'false'
-      document.documentElement.style.overflow = open ? 'hidden' : ''
-      applyScroll()
-    }
-    toggle.addEventListener('click', () => {
-      const isOpen = toggle.getAttribute('aria-expanded') === 'true'
-      setOpen(!isOpen)
-    })
-    menu.querySelectorAll('a').forEach((a) =>
-      a.addEventListener('click', () => setOpen(false))
-    )
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-        setOpen(false)
-      }
-    })
-  })()
-</script>
+</header>

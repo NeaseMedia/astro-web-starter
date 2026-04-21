@@ -7,29 +7,17 @@ import Site from '@/layouts/Site.astro'
   description="The page you were looking for does not exist."
   noindex={true}
 >
-  <section class="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-[oklch(0.10_0.05_255)] px-5 py-24 text-center">
-    <div class="max-w-2xl">
-      <div class="mb-6 flex items-center justify-center gap-3">
-        <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
-        <span class="label-text text-[oklch(0.72_0.12_75)]">404</span>
-        <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
-      </div>
-      <h1 class="font-display mb-6 text-4xl font-[600] leading-tight text-white lg:text-6xl">
-        Page not <span class="text-gradient-gold italic">found.</span>
-      </h1>
-      <p class="font-body mx-auto mb-10 max-w-md text-base leading-relaxed text-white/70 lg:text-lg">
-        The page you're looking for has moved or no longer exists.
-      </p>
-      <div class="flex flex-wrap justify-center gap-4">
-        <a href="/" class="btn-gold">
-          Back to Home
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
-        </a>
-        <a href="/contact" class="btn-outline">Contact</a>
-      </div>
-    </div>
+  <section class="mx-auto max-w-3xl px-6 py-24 text-center">
+    <p class="mb-2 text-sm font-medium text-[var(--muted)]">404</p>
+    <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:text-4xl">Page not found</h1>
+    <p class="mb-8 text-base text-[var(--muted)]">
+      The page you're looking for has moved or no longer exists.
+    </p>
+    <a
+      href="/"
+      class="inline-block rounded-md bg-[var(--foreground)] px-4 py-2 text-sm font-medium text-[var(--background)] hover:opacity-90"
+    >
+      Back to home
+    </a>
   </section>
 </Site>

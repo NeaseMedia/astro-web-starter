@@ -1,11 +1,4 @@
 ---
-/*
- * Home page.
- *
- * Renders the Payload `pages` doc with slug `home` via the block system.
- * If no home page exists in the CMS yet (fresh boilerplate), falls back to
- * a minimal welcome banner with a link to the CMS admin.
- */
 import Site from '@/layouts/Site.astro'
 import RenderBlocks from '@/components/RenderBlocks.astro'
 import { findBySlug } from '@/lib/payload'
@@ -32,23 +25,11 @@ const ogImage = home?.seo?.image?.url ?? null
   {home?.layout && home.layout.length > 0 ? (
     <RenderBlocks blocks={home.layout} />
   ) : (
-    <section class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[oklch(0.10_0.05_255)] px-5 py-24 text-center">
-      <div class="max-w-2xl">
-        <div class="mb-6 flex items-center justify-center gap-3">
-          <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
-          <span class="label-text text-[oklch(0.72_0.12_75)]">Starter</span>
-          <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
-        </div>
-        <h1 class="font-display mb-6 text-4xl font-[600] leading-tight text-white lg:text-6xl">
-          Welcome to your <span class="text-gradient-gold italic">starter site.</span>
-        </h1>
-        <p class="font-body mx-auto mb-10 max-w-md text-base leading-relaxed text-white/70 lg:text-lg">
-          Create a <code>pages</code> doc with slug <code>home</code> in your CMS to replace this screen with your own blocks.
-        </p>
-        <div class="flex flex-wrap justify-center gap-4">
-          <a href="/insights" class="btn-outline">Browse Insights</a>
-        </div>
-      </div>
+    <section class="mx-auto max-w-3xl px-6 py-24">
+      <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:text-4xl">Welcome</h1>
+      <p class="text-base text-[var(--muted)]">
+        Create a <code>pages</code> doc with slug <code>home</code> in your CMS to replace this screen.
+      </p>
     </section>
   )}
 </Site>

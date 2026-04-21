@@ -1,35 +1,12 @@
 ---
-/*
- * CMS-driven footer.
- * Populate the Payload `footer` global with one or more link columns and
- * optional social links; the `site` global supplies name, tagline, and
- * contact email.
- */
-import { Image } from 'astro:assets'
-import { findGlobal, mediaUrl } from '@/lib/payload'
+import { findGlobal } from '@/lib/payload'
 
 type FooterColumn = {
   title: string
   links?: Array<{ label: string; href: string }>
 }
-type SocialLink = {
-  label: string
-  href: string
-  icon?: 'linkedin' | 'x' | 'instagram' | 'facebook' | 'youtube' | 'github'
-}
-type FooterGlobal = {
-  columns?: FooterColumn[]
-  social?: SocialLink[]
-  hours?: string
-  cta?: { label?: string; url?: string }
-}
-type SiteGlobal = {
-  name?: string
-  tagline?: string
-  description?: string
-  contactEmail?: string
-  logo?: { url?: string | null; alt?: string | null } | null
-}
+type FooterGlobal = { columns?: FooterColumn[] }
+type SiteGlobal = { name?: string }
 
 const [footer, site] = await Promise.all([
   findGlobal<FooterGlobal>('footer'),
@@ -37,155 +14,30 @@ const [footer, site] = await Promise.all([
 ])
 
 const siteName = site?.name ?? 'Site'
-const tagline = site?.tagline
-const description = site?.description
-const contactEmail = site?.contactEmail
 const columns = footer?.columns ?? []
-const social = footer?.social ?? []
-const hours = footer?.hours
-const cta = footer?.cta ?? {}
-const logoUrl = mediaUrl(site?.logo ?? null)
-const logoAlt = site?.logo?.alt ?? siteName
-
 const year = new Date().getFullYear()
 ---
 
-<footer class="bg-[oklch(0.10_0.05_255)] text-white" aria-label="Site footer">
-  <div class="h-px bg-gradient-to-r from-transparent via-[oklch(0.72_0.12_75/0.5)] to-transparent"></div>
-  <div class="mx-auto max-w-[1280px] px-5 py-16 lg:px-10 lg:py-20">
-    <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-      <div class="lg:col-span-1">
-        <a href="/" class="mb-6 flex items-center gap-3">
-          {logoUrl && (
-            <span class="relative block h-14 w-14 shrink-0">
-              <Image src={logoUrl} alt={logoAlt} width={56} height={56} class="h-full w-full object-contain" />
-            </span>
-          )}
+<footer class="mt-20 border-t border-[var(--border)]">
+  <div class="mx-auto max-w-5xl px-6 py-10">
+    {columns.length > 0 && (
+      <div class="mb-10 grid grid-cols-2 gap-8 sm:grid-cols-3 md:grid-cols-4">
+        {columns.map((col) => (
           <div>
-            <div class="font-display text-sm font-bold leading-tight tracking-wider text-white uppercase">
-              {siteName}
-            </div>
-            {tagline && (
-              <div class="font-body text-xs font-light uppercase tracking-[0.18em] text-[oklch(0.72_0.12_75)]">
-                {tagline}
-              </div>
-            )}
+            <h4 class="mb-3 text-sm font-semibold">{col.title}</h4>
+            <ul class="space-y-2 text-sm">
+              {(col.links ?? []).map((l) => (
+                <li>
+                  <a href={l.href} class="text-[var(--muted)] hover:text-[var(--foreground)]">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-        </a>
-        {description && (
-          <p class="font-body mb-6 text-sm leading-relaxed text-white/70">{description}</p>
-        )}
-        {social.length > 0 && (
-          <div class="flex items-center gap-3">
-            {social.map((s) => (
-              <a
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/70 transition-all duration-200 hover:border-[oklch(0.72_0.12_75/0.5)] hover:text-[oklch(0.72_0.12_75)]"
-                aria-label={`${siteName} on ${s.label}`}
-              >
-                {s.icon === 'linkedin' && (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect width="4" height="12" x="2" y="9" />
-                    <circle cx="4" cy="4" r="2" />
-                  </svg>
-                )}
-                {s.icon === 'x' && (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.244 2H21.5l-7.49 8.56L22.5 22h-6.77l-5.3-6.93L4.27 22H1.01l8.02-9.17L1.5 2h6.93l4.79 6.34L18.244 2zm-2.37 18h1.87L7.22 4H5.24l10.63 16z" />
-                  </svg>
-                )}
-                {s.icon === 'instagram' && (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                  </svg>
-                )}
-                {s.icon === 'facebook' && (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                  </svg>
-                )}
-                {s.icon === 'youtube' && (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-                    <path d="m10 15 5-3-5-3z" />
-                  </svg>
-                )}
-                {s.icon === 'github' && (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-                    <path d="M9 18c-4.51 2-5-2-7-2" />
-                  </svg>
-                )}
-              </a>
-            ))}
-          </div>
-        )}
+        ))}
       </div>
-
-      {columns.map((col) => (
-        <div>
-          <h4 class="label-text mb-5 text-[oklch(0.72_0.12_75)]">{col.title}</h4>
-          <ul class="space-y-3">
-            {(col.links ?? []).map((l) => (
-              <li>
-                <a
-                  href={l.href}
-                  class="font-body group flex items-center gap-1 text-sm text-white/70 transition-colors duration-200 hover:text-white"
-                >
-                  {l.label}
-                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-0 transition-opacity group-hover:opacity-100">
-                    <path d="M7 7h10v10" />
-                    <path d="M7 17 17 7" />
-                  </svg>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-
-      {(contactEmail || hours || (cta.label && cta.url)) && (
-        <div>
-          <h4 class="label-text mb-5 text-[oklch(0.72_0.12_75)]">Contact</h4>
-          <ul class="space-y-4">
-            {contactEmail && (
-              <li>
-                <a
-                  href={`mailto:${contactEmail}`}
-                  class="group flex items-start gap-3 text-white/70 transition-colors duration-200 hover:text-white"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0 text-[oklch(0.72_0.12_75/0.7)] group-hover:text-[oklch(0.72_0.12_75)]">
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                  <span class="font-body text-sm">{contactEmail}</span>
-                </a>
-              </li>
-            )}
-            {hours && (
-              <li class="pt-2">
-                <div class="font-body text-xs leading-relaxed text-white/60" set:html={hours.replace(/\n/g, '<br />')} />
-              </li>
-            )}
-          </ul>
-          {cta.label && cta.url && (
-            <div class="mt-6">
-              <a href={cta.url} class="btn-gold px-4 py-2.5 text-xs">{cta.label}</a>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-
-    <div class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 sm:flex-row">
-      <p class="font-body text-xs text-white/60">
-        &copy; {year} {siteName}. All rights reserved.
-      </p>
-    </div>
+    )}
+    <p class="text-sm text-[var(--muted)]">&copy; {year} {siteName}</p>
   </div>
 </footer>

@@ -1,83 +1,57 @@
 ---
-/*
- * Contact form. Posts JSON to the headless CMS's /api/contact endpoint, which
- * is expected to create a `form-submissions` doc. The CMS URL is read from
- * PAYLOAD_URL at build time and embedded as a data attribute so the inline
- * submit handler stays framework-free.
- */
 type Props = {
   formId: string
   successMessage: string
-  /** Optional select field. Pass an array of { label, value } to enable it. */
-  areas?: Array<{ label: string; value: string; disabled?: boolean }>
 }
 
-const { formId, successMessage, areas } = Astro.props
-
+const { formId, successMessage } = Astro.props
 const CMS_URL = import.meta.env.PAYLOAD_URL ?? 'http://localhost:3000'
 
-const inputBase = 'w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-ink-300 focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500'
-const labelBase = 'mb-2 block text-xs font-medium uppercase tracking-[0.18em] text-navy-900'
+const inputBase =
+  'w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]'
+const labelBase = 'mb-1.5 block text-sm font-medium'
 ---
 
-<div id={`contact-form-wrapper-${formId}`}>
+<div>
   <form
     id={`contact-form-${formId}`}
-    class="space-y-6"
+    class="space-y-5"
     data-form-id={formId}
     data-success-message={successMessage}
     data-cms-url={CMS_URL}
-    aria-describedby={`contact-error-${formId}`}
     novalidate
   >
-    <div class="grid gap-6 md:grid-cols-2">
-      <label class="block">
-        <span class={labelBase}>Full Name <span aria-hidden="true">*</span><span class="sr-only">(required)</span></span>
-        <input id={`name-${formId}`} name="name" type="text" required aria-required="true" autocomplete="name" class={inputBase} />
-      </label>
-      <label class="block">
-        <span class={labelBase}>Email Address <span aria-hidden="true">*</span><span class="sr-only">(required)</span></span>
-        <input id={`email-${formId}`} name="email" type="email" required aria-required="true" autocomplete="email" class={inputBase} />
-      </label>
-    </div>
-    <div class="grid gap-6 md:grid-cols-2">
-      <label class="block">
-        <span class={labelBase}>Phone Number</span>
-        <input id={`phone-${formId}`} name="phone" type="tel" autocomplete="tel" class={inputBase} />
-      </label>
-      <label class="block">
-        <span class={labelBase}>Company / Organization</span>
-        <input id={`company-${formId}`} name="company" type="text" autocomplete="organization" class={inputBase} />
-      </label>
-    </div>
-    {areas && areas.length > 0 && (
-      <label class="block">
-        <span class={labelBase}>Area of Interest <span aria-hidden="true">*</span><span class="sr-only">(required)</span></span>
-        <select id={`areaOfInterest-${formId}`} name="areaOfInterest" required aria-required="true" class={inputBase}>
-          {areas.map((o) => (
-            <option value={o.value} disabled={o.disabled ?? false}>{o.label}</option>
-          ))}
-        </select>
-      </label>
-    )}
     <label class="block">
-      <span class={labelBase}>Message <span aria-hidden="true">*</span><span class="sr-only">(required)</span></span>
-      <textarea id={`message-${formId}`} name="message" required aria-required="true" rows={6} class={inputBase}></textarea>
+      <span class={labelBase}>Name</span>
+      <input name="name" type="text" required autocomplete="name" class={inputBase} />
+    </label>
+    <label class="block">
+      <span class={labelBase}>Email</span>
+      <input name="email" type="email" required autocomplete="email" class={inputBase} />
+    </label>
+    <label class="block">
+      <span class={labelBase}>Message</span>
+      <textarea name="message" required rows={5} class={inputBase}></textarea>
     </label>
     <button
       type="submit"
       id={`contact-submit-${formId}`}
-      class="rounded-sm bg-gold-500 px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-navy-950 hover:bg-gold-400 disabled:opacity-60"
+      class="rounded-md bg-[var(--foreground)] px-4 py-2 text-sm font-medium text-[var(--background)] hover:opacity-90 disabled:opacity-60"
     >
-      Send Message
+      Send
     </button>
-    <p id={`contact-error-${formId}`} class="text-sm text-red-700 hidden" role="alert" aria-live="assertive">
+    <p
+      id={`contact-error-${formId}`}
+      class="hidden text-sm text-red-600"
+      role="alert"
+      aria-live="assertive"
+    >
       Something went wrong. Please try again.
     </p>
   </form>
   <p
     id={`contact-success-${formId}`}
-    class="hidden rounded-sm border border-gold-500/30 bg-gold-500/10 p-6 text-navy-900"
+    class="hidden rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 text-sm"
     role="status"
     aria-live="polite"
   >{successMessage}</p>
@@ -105,9 +79,6 @@ const labelBase = 'mb-2 block text-xs font-medium uppercase tracking-[0.18em] te
           formId: formId,
           name: String(formData.get('name') || ''),
           email: String(formData.get('email') || ''),
-          phone: String(formData.get('phone') || ''),
-          company: String(formData.get('company') || ''),
-          areaOfInterest: String(formData.get('areaOfInterest') || ''),
           message: String(formData.get('message') || ''),
         }
 
@@ -125,7 +96,7 @@ const labelBase = 'mb-2 block text-xs font-medium uppercase tracking-[0.18em] te
           errorEl.textContent = err instanceof Error ? err.message : 'Something went wrong.'
           errorEl.classList.remove('hidden')
           submitBtn.disabled = false
-          submitBtn.textContent = 'Send Message'
+          submitBtn.textContent = 'Send'
         }
       })
     })

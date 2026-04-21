@@ -1,29 +1,9 @@
 ---
-/*
- * Root layout.
- *
- * Fonts: Cormorant Garamond + DM Sans via @fontsource-variable (self-hosted
- * woff2, zero layout shift, no external CDN).
- *
- * SEO: per-page title, description, canonical, Open Graph, Twitter, and a
- * site-wide Organization JSON-LD block. Pages can also pass `breadcrumbs`
- * to emit a BreadcrumbList LD.
- *
- * ADA: skip-to-content link at the top of <body> (revealed on focus),
- * semantic <main>, lang attribute.
- */
-
-import '@fontsource-variable/cormorant-garamond'
-import '@fontsource-variable/cormorant-garamond/wght-italic.css'
-import '@fontsource-variable/dm-sans'
-import '@fontsource-variable/dm-sans/wght-italic.css'
 import '../styles/global.css'
 
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
 import { findGlobal } from '@/lib/payload'
-import Analytics from '@vercel/analytics/astro'
-import SpeedInsights from '@vercel/speed-insights/astro'
 
 type Breadcrumb = { label: string; href: string }
 
@@ -108,8 +88,7 @@ const crumbsLd = breadcrumbs?.length
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#000d24" />
+    <meta name="color-scheme" content="light dark" />
     <title>{pageTitle}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
@@ -122,7 +101,6 @@ const crumbsLd = breadcrumbs?.length
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <!-- Open Graph -->
     <meta property="og:title" content={pageTitle} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:url" content={canonical} />
@@ -147,13 +125,11 @@ const crumbsLd = breadcrumbs?.length
       <meta property="article:section" content={articleMeta.section} />
     )}
 
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     {description && <meta name="twitter:description" content={description} />}
     {ogImageAbsolute && <meta name="twitter:image" content={ogImageAbsolute} />}
 
-    <!-- Structured data -->
     <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
     {crumbsLd && (
       <script type="application/ld+json" set:html={JSON.stringify(crumbsLd)} />
@@ -162,7 +138,7 @@ const crumbsLd = breadcrumbs?.length
   <body>
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:rounded-sm focus:bg-[oklch(0.72_0.12_75)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[oklch(0.12_0.05_255)] focus:shadow-lg focus:outline-none"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:rounded focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
     >
       Skip to main content
     </a>
@@ -171,7 +147,5 @@ const crumbsLd = breadcrumbs?.length
       <slot />
     </main>
     <SiteFooter />
-    <Analytics />
-    <SpeedInsights />
   </body>
 </html>

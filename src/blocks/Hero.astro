@@ -1,11 +1,4 @@
 ---
-/*
- * Hero block.
- *
- * Same markup, same classes, same two-layer gradient, same responsive
- * headline scale, same `*...*` → .text-gradient-gold italic accent
- * convention. Runs server-side; nothing ships to the browser.
- */
 import { Image } from 'astro:assets'
 
 export type HeroProps = {
@@ -15,53 +8,17 @@ export type HeroProps = {
   backgroundImage?: { url?: string | null; alt?: string | null } | string | null
   ctas?: Array<{ label: string; url: string; style?: 'primary' | 'secondary' }> | null
   align?: 'left' | 'center' | null
-  size?: 'full' | 'standard' | null
-  showScroll?: boolean | null
 }
 
-type Segment =
-  | { type: 'text'; value: string }
-  | { type: 'accent'; value: string }
-  | { type: 'br' }
-
-function headingSegments(heading: string): Segment[] {
-  const out: Segment[] = []
-  const lines = heading.split('\n')
-  lines.forEach((line, lineIdx) => {
-    const parts = line.split(/(\*[^*]+\*)/g)
-    for (const part of parts) {
-      if (!part) continue
-      if (part.startsWith('*') && part.endsWith('*')) {
-        out.push({ type: 'accent', value: part.slice(1, -1) })
-      } else {
-        out.push({ type: 'text', value: part })
-      }
-    }
-    if (lineIdx < lines.length - 1) out.push({ type: 'br' })
-  })
-  return out
-}
-
-const { eyebrow, heading, subheading, backgroundImage, ctas, align, size, showScroll } =
-  Astro.props as HeroProps
+const { eyebrow, heading, subheading, backgroundImage, ctas, align } = Astro.props as HeroProps
 
 const bgUrl =
   typeof backgroundImage === 'object' && backgroundImage?.url ? backgroundImage.url : null
 const bgAlt = typeof backgroundImage === 'object' ? backgroundImage?.alt ?? '' : ''
-const isFull = size !== 'standard'
 const isCenter = align === 'center'
-const wantsScroll = showScroll ?? isFull
-
-const segments = headingSegments(heading)
 ---
 
-<section
-  class={
-    isFull
-      ? 'relative flex min-h-screen items-center overflow-hidden'
-      : 'relative flex min-h-[60vh] items-center overflow-hidden pt-28 pb-20'
-  }
->
+<section class="relative overflow-hidden">
   {bgUrl && (
     <div class="absolute inset-0 z-0">
       <Image
@@ -69,74 +26,59 @@ const segments = headingSegments(heading)
         alt={bgAlt}
         width={1920}
         height={1080}
-        class="h-full w-full object-cover object-center"
+        class="h-full w-full object-cover"
         loading="eager"
       />
-      <div class="absolute inset-0 bg-gradient-to-r from-[oklch(0.10_0.05_255/0.88)] via-[oklch(0.12_0.05_255/0.75)] to-[oklch(0.12_0.05_255/0.40)]"></div>
-      <div class="absolute inset-0 bg-gradient-to-t from-[oklch(0.10_0.05_255/0.6)] via-transparent to-transparent"></div>
+      <div class="absolute inset-0 bg-black/40"></div>
     </div>
   )}
   <div
     class:list={[
-      'relative z-10 mx-auto w-full max-w-[1280px] px-5 lg:px-10',
-      isFull ? 'pt-32 pb-24' : 'py-10',
+      'relative z-10 mx-auto max-w-5xl px-6 py-24 sm:py-32',
+      bgUrl && 'text-white',
       isCenter && 'text-center',
     ]}
   >
     <div class:list={['max-w-3xl', isCenter && 'mx-auto']}>
       {eyebrow && (
-        <div class:list={['mb-8 flex items-center gap-3', isCenter && 'justify-center']}>
-          <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>
-          <span class="label-text text-[oklch(0.72_0.12_75)]">{eyebrow}</span>
-          {isCenter && <div class="h-px w-10 bg-[oklch(0.72_0.12_75)]"></div>}
-        </div>
+        <p
+          class:list={[
+            'mb-4 text-sm font-medium',
+            bgUrl ? 'text-white/70' : 'text-[var(--muted)]',
+          ]}
+        >
+          {eyebrow}
+        </p>
       )}
-      <div class="mb-6 overflow-hidden">
-        <h1 class="font-display text-5xl font-[600] leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[80px]">
-          {segments.map((seg) => {
-            if (seg.type === 'br') return <br />
-            if (seg.type === 'accent')
-              return <span class="text-gradient-gold italic">{seg.value}</span>
-            return <>{seg.value}</>
-          })}
-        </h1>
-      </div>
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{heading}</h1>
       {subheading && (
         <p
           class:list={[
-            'font-body mb-10 max-w-2xl text-lg leading-relaxed text-white/70 lg:text-xl',
-            isCenter && 'mx-auto',
+            'mt-6 text-lg leading-relaxed',
+            bgUrl ? 'text-white/80' : 'text-[var(--muted)]',
           ]}
         >
           {subheading}
         </p>
       )}
       {ctas && ctas.length > 0 && (
-        <div class:list={['flex flex-wrap gap-4', isCenter && 'justify-center']}>
+        <div class:list={['mt-8 flex flex-wrap gap-3', isCenter && 'justify-center']}>
           {ctas.map((cta) => {
             const isSecondary = cta.style === 'secondary'
+            const base = 'inline-block rounded-md px-4 py-2 text-sm font-medium'
+            const styles = isSecondary
+              ? bgUrl
+                ? 'border border-white/40 text-white hover:bg-white/10'
+                : 'border border-[var(--border)] hover:bg-[var(--surface)]'
+              : bgUrl
+                ? 'bg-white text-black hover:opacity-90'
+                : 'bg-[var(--foreground)] text-[var(--background)] hover:opacity-90'
             return (
-              <a href={cta.url} class={isSecondary ? 'btn-outline' : 'btn-gold'}>
-                {cta.label}
-                {!isSecondary && (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                )}
-              </a>
+              <a href={cta.url} class={`${base} ${styles}`}>{cta.label}</a>
             )
           })}
         </div>
       )}
     </div>
   </div>
-  {wantsScroll && (
-    <div class="absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2">
-      <span class="label-text text-[10px] text-white/40">Scroll</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-bounce text-white/40" aria-hidden="true">
-        <path d="m6 9 6 6 6-6" />
-      </svg>
-    </div>
-  )}
 </section>
